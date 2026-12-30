@@ -41,6 +41,7 @@ import {
 import { newId } from "./ids";
 import { briefView, effectiveAnalysis, getBrief, runIntakeAnalysis } from "./intake";
 import { planRevision } from "./revisions";
+import { productionStart } from "./production-start";
 import { stepAwaitingReview } from "./review-gate";
 
 const now = () => new Date().toISOString();
@@ -444,9 +445,16 @@ export async function startProduction(jobId: string) {
   const wf = await repo.getCurrentWorkflow(jobId);
   if (!job) throw new GuardrailError("Job not found.");
   assertWorkflowApproved(job, wf);
-  if (job.status !== "approved") throw new GuardrailError("Production can only start from Approved.");
-  await repo.updateJob(jobId, { status: "generating" });
-  await log(jobId, "agent", "Started production inside the approved budget.");
+  const start = productionStart(job.status, wf);
+  if (!start.canStart) throw new GuardrailError(start.reason ?? "Production cannot start.");
+  await repo.transaction(async () => {
+    // Starting again from QA: the open delivery approval no longer covers everything in the plan.
+    for (const a of (await repo.listApprovals(jobId)).filter((x) => x.status === "pending" && x.kind === "final_delivery")) {
+      await repo.updateApproval(a.id, { status: "rejected", decidedBy: "system", decidedAt: now(), reason: a.reason + " (superseded by new steps)" });
+    }
+    await repo.updateJob(jobId, { status: "generating" });
+  });
+  await log(jobId, "agent", job.status === "qa" ? `Started ${start.pendingSteps} new step${start.pendingSteps === 1 ? "" : "s"} inside the approved budget.` : "Started production inside the approved budget.");
   await tick(jobId);
 }
 

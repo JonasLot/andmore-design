@@ -10,6 +10,7 @@ import { operatorClientView } from "@/lib/services/client-portal";
 import { keyForJob, listInvoicesForJob } from "@/lib/services/clients";
 import { cannotInvoice, isoDay, unbilledForJob } from "@/lib/domain/invoice";
 import { getCreativeBrief } from "@/lib/services/creative";
+import { productionStart } from "@/lib/services/production-start";
 import { listPrompts } from "@/lib/services/prompts";
 import { getBundle, profitabilityFor } from "@/lib/services/studio";
 import { daysUntil, shortDate, usd } from "@/lib/utils";
@@ -95,7 +96,7 @@ export default async function JobPage(props: PageProps<"/jobs/[id]">) {
             ) : null}
           </div>
         </div>
-        <PrimaryAction jobId={job.id} status={job.status} hasAnalysis={!!analysis} archived={!!job.archivedAt} />
+        <PrimaryAction jobId={job.id} status={job.status} hasAnalysis={!!analysis} start={productionStart(job.status, workflow)} archived={!!job.archivedAt} />
       </header>
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_360px]">

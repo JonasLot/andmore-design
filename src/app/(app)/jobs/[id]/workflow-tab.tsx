@@ -11,6 +11,7 @@ import { dateTime, usd } from "@/lib/utils";
 import { ApproveStepOutputButton, RemoveStepButton, RetryStepButton, StartProductionButton } from "./job-actions";
 import { AddStep } from "./step-add";
 import { ReviewToggle, StepTakes } from "./step-takes";
+import { productionStart } from "@/lib/services/production-start";
 import { stepAwaitingReview } from "@/lib/services/review-gate";
 import { StepEditor } from "./step-editor";
 import { StepModelPicker } from "./step-model-picker";
@@ -54,6 +55,7 @@ export function WorkflowTab({ job, workflow, generations, creative, analysis, pr
     );
   }
   const editable = !["superseded", "rejected"].includes(workflow.approvalStatus) && !["rejected", "delivered"].includes(job.status);
+  const start = productionStart(job.status, workflow);
   const lastStarted = workflow.steps.filter((x) => x.status !== "pending").reduce((a, x) => Math.max(a, x.order), 0);
   return (
     <div className="flex flex-col gap-4">
@@ -70,7 +72,7 @@ export function WorkflowTab({ job, workflow, generations, creative, analysis, pr
           </span>
           {workflow.approvedAt ? <span className="text-muted-foreground">Approved {dateTime(workflow.approvedAt)} by {workflow.approvedBy}</span> : null}
         </div>
-        {job.status === "approved" ? <StartProductionButton jobId={job.id} /> : null}
+        {start.canStart ? <StartProductionButton jobId={job.id} /> : null}
       </div>
 
       <ol className="flex flex-col gap-2">
