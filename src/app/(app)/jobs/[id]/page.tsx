@@ -17,6 +17,7 @@ import { ActivityLog } from "./activity-log";
 import { ApprovalTimeline } from "./approval-timeline";
 import { PrimaryAction } from "./primary-action";
 import { BriefTab } from "./brief-tab";
+import { roomDeliveries } from "@/lib/services/kunderom";
 import { ClientTab } from "./client-tab";
 import { CostsTab } from "./costs-tab";
 import { DecisionTab } from "./decision-tab";
@@ -42,6 +43,7 @@ export default async function JobPage(props: PageProps<"/jobs/[id]">) {
   const { job, analysis, intake, workflow, generations, revisions, approvals } = bundle;
   const [client, creative, prompts, invoices] = await Promise.all([operatorClientView(id), getCreativeBrief(id), listPrompts(), listInvoicesForJob(id)]);
   const billing = { invoices, clientKey: keyForJob(job), unbilled: unbilledForJob(job, invoices), blockedReason: cannotInvoice(job, invoices), today: isoDay(new Date()) };
+  const room = await roomDeliveries(job, generations);
   const p = profitabilityFor(bundle);
   const cfg = publicConfig();
   const pending = approvals.filter((a) => a.status === "pending");
@@ -109,7 +111,7 @@ export default async function JobPage(props: PageProps<"/jobs/[id]">) {
               { value: "costs", label: "Costs", icon: <Receipt />, content: <CostsTab jobId={job.id} workflow={workflow} generations={generations} revisions={revisions} profitability={p} /> },
               { value: "outputs", label: "Outputs", icon: <Images />, count: completed || undefined, content: <OutputsTab job={job} workflow={workflow} generations={generations} revisions={revisions} /> },
               { value: "revisions", label: "Revisions", icon: <MessageSquareDiff />, count: revisions.length || undefined, content: <RevisionsTab job={job} analysis={analysis} revisions={revisions} profitability={p} generations={generations} /> },
-              { value: "client", label: "Client", icon: <Share2 />, count: client.feedback.length || undefined, content: <ClientTab job={job} share={client.share} feedback={client.feedback} billing={billing} /> },
+              { value: "client", label: "Client", icon: <Share2 />, count: client.feedback.length || undefined, content: <ClientTab job={job} share={client.share} feedback={client.feedback} billing={billing} room={room} /> },
             ]}
           />
         </div>

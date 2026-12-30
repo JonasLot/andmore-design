@@ -46,6 +46,18 @@ scope and budget guardrails apply unchanged. Everything the client writes lands 
 *Revoke link* cuts access immediately; creating a link again mints a new token. For Upwork / Fiverr / Contra jobs the
 link is never auto-sent — paste it into the platform chat yourself.
 
+## Kunderom (the client's own room)
+
+Kunderom is the separate app clients sign in to. This app stays on your machine and hands work over:
+
+1. Set `ADMIN_PASSCODE` (12+ characters) in `.env.local`. The room key is stored encrypted with it.
+2. In Kunderom, open the client → **Tilgang** → *Ny nøkkel*. Here, open the client → **Kunderom**, paste the address and the key, and check that the right room name comes back.
+3. On a job → **Client** → *Kunderom*, send approved takes. Each arrives once, as an internal draft. You share it from Kunderom.
+4. *Check for answers* brings back approvals and change requests. A change request while the job is in QA becomes a normal revision, so the scope and budget guardrails apply unchanged.
+
+One key opens one client's room, and it can only read and add internal drafts. Only takes you approved can be sent; costs, prompts and QA
+notes never are. The code is in `src/lib/services/kunderom.ts` and `src/lib/kunderom/wire.ts`.
+
 ## Sign-in, profile and mock mode
 
 **Sign-in.** Set `ADMIN_PASSCODE` (12+ characters) and every page, API route and server action requires a

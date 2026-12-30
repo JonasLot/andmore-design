@@ -13,6 +13,7 @@ import { safeNextPath } from "@/lib/auth/session";
 import * as clientPortal from "@/lib/services/client-portal";
 import * as clients from "@/lib/services/clients";
 import * as creative from "@/lib/services/creative";
+import * as kunderom from "@/lib/services/kunderom";
 import * as prompts from "@/lib/services/prompts";
 import * as intake from "@/lib/services/intake";
 import * as studio from "@/lib/services/studio";
@@ -545,4 +546,23 @@ export async function setMockModeAction(_prev: MockModeState, form: FormData): P
     ok: true,
     message: now === "mock" ? "Mock mode is on — no external calls are made." : now === "live" ? "Live mode is on — providers with keys will be called." : "Following the server environment again.",
   };
+}
+
+// --- Kunderom: hand approved takes to the client's own room ---
+
+export async function connectRoomAction(clientKey: string, address: string, key: string): Promise<ActionResult> {
+  const r = await run(null, () => kunderom.connectRoom(clientKey, address, key), "Room connected.");
+  revalidatePath(`/clients/${clientKey}`);
+  return r;
+}
+export async function disconnectRoomAction(clientKey: string): Promise<ActionResult> {
+  const r = await run(null, () => kunderom.disconnectRoom(clientKey), "Room disconnected.");
+  revalidatePath(`/clients/${clientKey}`);
+  return r;
+}
+export async function sendTakeAction(jobId: string, takeId: string) {
+  return run(jobId, () => kunderom.sendTake(jobId, takeId), "Sent to the room as an internal draft.");
+}
+export async function checkRoomAction(jobId: string) {
+  return run(jobId, () => kunderom.checkAnswers(jobId), "Answers are up to date.");
 }

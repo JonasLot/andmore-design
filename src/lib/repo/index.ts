@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { config } from "@/lib/config";
+import { clientKey, legacyClientKey } from "@/lib/domain/client-key";
 import type { SqlDriver } from "./driver";
 import { SyncSqlDriver } from "./drivers/sync-driver";
 import type { SqlDatabase } from "./drivers/sync-types";
@@ -20,6 +21,9 @@ function openDriver(): SqlDriver {
   const db = new Database(abs);
   db.pragma("journal_mode = WAL");
   db.pragma("foreign_keys = ON");
+  // Used by the migrations that give clients with æ, ø or å in the name their own key.
+  db.function("client_key", { deterministic: true }, clientKey);
+  db.function("legacy_client_key", { deterministic: true }, legacyClientKey);
   return new SyncSqlDriver(db as SqlDatabase);
 }
 

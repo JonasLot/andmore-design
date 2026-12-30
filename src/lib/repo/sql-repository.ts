@@ -101,6 +101,11 @@ export const MIGRATIONS = [
   "ALTER TABLE workflow_steps ADD COLUMN requires_review INTEGER NOT NULL DEFAULT 1",
   "ALTER TABLE jobs ADD COLUMN archived_at TEXT",
   "ALTER TABLE client_memory ADD COLUMN billing_details TEXT",
+  // Clients used to lose æ, ø and å from their key. Safe to run again: plain names already match.
+  "UPDATE OR IGNORE client_memory SET client_key = client_key(display_name) WHERE client_key = legacy_client_key(display_name) AND client_key(display_name) <> ''",
+  `UPDATE invoices SET client_key = (SELECT client_key(j.client_name) FROM jobs j WHERE j.id = invoices.job_id)
+   WHERE EXISTS (SELECT 1 FROM jobs j WHERE j.id = invoices.job_id AND trim(coalesce(j.client_name, '')) <> '' AND client_key(j.client_name) <> ''
+     AND invoices.client_key = coalesce(nullif(legacy_client_key(j.client_name), ''), '_unnamed'))`,
 ];
 
 // ---------- repository ----------

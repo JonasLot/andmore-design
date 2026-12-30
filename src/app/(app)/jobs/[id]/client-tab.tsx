@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import type { ClientFeedback, ClientFeedbackKind, ClientShare, Job } from "@/lib/domain/types";
 import { dateTime, shortDate, usd } from "@/lib/utils";
+import { RoomSection, type RoomDeliveries } from "./room-section";
 import { Section } from "./section";
 
 const KIND: Record<ClientFeedbackKind, { label: string; variant: "ok" | "info" | "warn" | "outline" }> = {
@@ -25,7 +26,7 @@ const KIND: Record<ClientFeedbackKind, { label: string; variant: "ok" | "info" |
 
 export type JobBilling = { invoices: Invoice[]; clientKey: string; unbilled: number; blockedReason: string | null; today: string };
 
-export function ClientTab({ job, share, feedback, billing }: { job: Job; share: ClientShare | null; feedback: ClientFeedback[]; billing: JobBilling }) {
+export function ClientTab({ job, share, feedback, billing, room }: { job: Job; share: ClientShare | null; feedback: ClientFeedback[]; billing: JobBilling; room: RoomDeliveries }) {
   const [copied, setCopied] = React.useState(false);
   const origin = React.useSyncExternalStore(
     () => () => {},
@@ -47,6 +48,8 @@ export function ClientTab({ job, share, feedback, billing }: { job: Job; share: 
 
   return (
     <div className="flex flex-col gap-4">
+      <RoomSection jobId={job.id} clientKey={billing.clientKey} data={room} />
+
       <Section title="Client link" aside={share ? <Badge variant="ok">Live</Badge> : <Badge variant="outline">Not created</Badge>}>
         {share ? (
           <div className="flex flex-col gap-3">

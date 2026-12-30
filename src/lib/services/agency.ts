@@ -19,6 +19,7 @@ import {
 } from "@/lib/agency/autonomy";
 import * as agent from "@/lib/agency/client-agent";
 import { getTemplate } from "@/lib/agency/templates";
+import { clientKey } from "@/lib/domain/client-key";
 import { decideSelfRepair, type SelfRepairContext, type SelfRepairDecision } from "@/lib/agency/self-repair";
 import { getModel } from "@/lib/higgsfield/catalog";
 import { getRepo } from "@/lib/repo";
@@ -33,9 +34,7 @@ import * as studio from "./studio";
 
 const now = () => new Date().toISOString();
 
-export function clientKey(name: string | null): string {
-  return (name ?? "client").trim().toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
-}
+export { clientKey };
 
 // ---------------------------------------------------------------------------
 // Autonomy settings (single account-level row)

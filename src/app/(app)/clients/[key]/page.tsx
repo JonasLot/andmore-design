@@ -9,7 +9,9 @@ import { SOURCE_LABEL } from "@/lib/domain/types";
 import { getClient, UNNAMED_KEY } from "@/lib/services/clients";
 import { loadRuntimeConfig } from "@/lib/runtime-config";
 import { cn, longDate, shortDate, usd } from "@/lib/utils";
+import { roomStatus } from "@/lib/services/kunderom";
 import { BillingForm } from "./billing-form";
+import { RoomForm } from "./room-form";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +22,7 @@ export default async function ClientPage(props: PageProps<"/clients/[key]">) {
   const { key } = await props.params;
   const client = await getClient(key);
   if (!client) notFound();
+  const room = await roomStatus(key);
   const { summary, orders, invoices, memory, today } = client;
   const firstOrder = orders.reduce<string | null>((a, o) => (!a || o.job.createdAt < a ? o.job.createdAt : a), null);
   const viaMarketplace = orders.some((o) => MARKETPLACES.has(o.job.source));
@@ -169,6 +172,15 @@ export default async function ClientPage(props: PageProps<"/clients/[key]">) {
               </Link>
             );
           })}
+        </div>
+      </section>
+
+      <section id="kunderom" aria-label="Kunderom" className="max-w-2xl rounded-xl border bg-card shadow-[0_1px_2px_rgb(0_0_0/0.03)]">
+        <div className="border-b px-6 py-4">
+          <h2 className="text-[14.5px] font-semibold">Kunderom</h2>
+        </div>
+        <div className="px-6 py-5">
+          <RoomForm clientKey={summary.key} room={room.room} canConnect={room.canConnect} />
         </div>
       </section>
 
